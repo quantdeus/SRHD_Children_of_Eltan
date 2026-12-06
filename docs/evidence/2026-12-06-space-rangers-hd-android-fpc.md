@@ -73,3 +73,39 @@ The release history also includes an Android-specific keyboard fix in build `f80
 - MatrixGame BGFX project: https://github.com/giantplaceholder/matrixgame-bgfx
 
 This note records public project documentation and release metadata only. No game executable, proprietary source asset, or game data is copied into this repository.
+
+
+## Combined-port architecture hypothesis
+
+The projects above suggest a plausible route toward a more complete cross-platform Space Rangers HD runtime by combining their responsibilities. This is an **integration hypothesis**, not a claim that a finished unified port already exists.
+
+| Component | Intended responsibility | Current evidence / caveat |
+|---|---|---|
+| `SpaceRangersHD_decomp` | Recovered Delphi game source and behavioral reference | The project reports a byte-identical rebuilt Windows executable; this does not itself provide Android support. |
+| `SpaceRangersHD_FPC` | Cross-platform game runtime and platform adapters | Android ARM64 build exists; mod compatibility and full feature parity remain unverified. |
+| `okgf` | Portable replacement for the legacy `okgf.dll` graphics/resource layer | Used by the FPC port; integration and rendering behavior must be tested per target. |
+| `matrixgame-bgfx` | Modernized planetary/robot battle renderer and engine path | Current documented targets are Windows/Linux; Android support is not established. |
+| `spacerangershd-fpc-fixes` | Integration bridge/fixes expected by the MatrixGame BGFX path | Treat as a specific integration dependency to inspect and pin to a tested revision, not as proof of a completed merge. |
+
+### What “combine them” means
+
+A working port would require more than placing repositories side by side. The team would need to:
+
+1. Select and pin compatible revisions of the recovered game source, FPC runtime, OKGF layer, MatrixGame BGFX engine and its FPC integration fixes.
+2. Define stable interfaces between the game runtime, graphics/resource layer, platform adapters and planetary-battle subsystem.
+3. Build and test each target separately. A Windows/Linux battle-engine build does not imply an Android build.
+4. Verify gameplay parity: launch, galaxy map, quests/events, dialogs, equipment, saves/loads, space combat and planetary/robot battles.
+5. Test the Children of Eltan mod as a separate compatibility layer, including its data package, resource paths, scripts/hooks and save behavior. Do not assume compatibility from the base game launching.
+
+### Current conclusion
+
+The combined project set is a credible **technical foundation and roadmap candidate** for a fuller Space Rangers HD port. The Android FPC build demonstrates that the game runtime has reached Android ARM64, while the separate MatrixGame BGFX work addresses a major missing gameplay subsystem on its currently documented desktop targets.
+
+It is therefore reasonable to investigate a unified port, but it is premature to label the combination a complete, working Android port of KR2 or Children of Eltan. In particular, planetary battles on Android, end-to-end integration, and Children of Eltan mod compatibility remain unverified. The mod-first release strategy in the project constitution and roadmap remains unchanged.
+
+### Follow-up engineering tasks
+
+- Create a dependency/revision matrix for all repositories, including the exact FPC fixes branch/commit required by MatrixGame BGFX.
+- Build a reproducible desktop integration first, then assess what must change to compile and run the battle subsystem on Android ARM64.
+- Add a small, legally distributable integration test module for Children of Eltan and verify it against the original supported game environment before testing the FPC port.
+- Track Android battle-engine support and mod compatibility as explicit experiments, not assumed capabilities.
